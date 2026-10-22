@@ -1,15 +1,17 @@
 import 'package:dio/dio.dart';
 
 class ScannerService {
-  // Cambia esto por la IP de tu PC en la misma red WiFi (ej. 192.168.1.10) o tu URL de producción
-  final String baseUrl = "http://192.168.137.223:8000/api/v1"; 
+  final String baseUrl = "http://192.168.137.88:8000/api/v1";
   final Dio _dio = Dio();
 
   Future<Map<String, dynamic>?> enviarHojaEvaluacion(String imagePath) async {
     try {
       // 1. Preparar el archivo como Multipart (exactamente como lo espera FastAPI)
       FormData formData = FormData.fromMap({
-        "file": await MultipartFile.fromFile(imagePath, filename: "hoja_omr.jpg"),
+        "file": await MultipartFile.fromFile(
+          imagePath,
+          filename: "hoja_omr.jpg",
+        ),
       });
 
       // 2. Hacer la petición POST
@@ -17,8 +19,7 @@ class ScannerService {
         "$baseUrl/evaluaciones/escanear",
         data: formData,
         options: Options(
-          // Si luego agregas JWT, aquí iría el header: 'Authorization': 'Bearer $token'
-          headers: {"Content-Type": "multipart/form-data"}, 
+          headers: {"Content-Type": "multipart/form-data"},
         ),
       );
 
@@ -29,7 +30,9 @@ class ScannerService {
     } on DioException catch (e) {
       if (e.response != null) {
         print("Error del Backend: ${e.response?.data}");
-        throw Exception(e.response?.data['detail'] ?? "Error procesando la imagen");
+        throw Exception(
+          e.response?.data['detail'] ?? "Error procesando la imagen",
+        );
       } else {
         throw Exception("Error de red: No se pudo conectar al servidor");
       }

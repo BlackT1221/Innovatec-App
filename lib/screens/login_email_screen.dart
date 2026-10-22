@@ -12,7 +12,7 @@ class _LoginEmailScreenState extends State<LoginEmailScreen> {
   final TextEditingController _emailController = TextEditingController();
   bool _isLoading = false;
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.223:8000/api/v1";
+  final String baseUrl = "http://192.168.137.88:8000/api/v1";
 
   Future<void> _solicitarCodigo() async {
     final email = _emailController.text.trim();

@@ -11,7 +11,7 @@ class _AdminCrearProgramaScreenState extends State<AdminCrearProgramaScreen> {
   final _formKey = GlobalKey<FormState>();
   final TextEditingController _nombreCtrl = TextEditingController();
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.88:8000/api/v1";
+  final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
   List<dynamic> _areas = [];
   String? _selectedAreaId;

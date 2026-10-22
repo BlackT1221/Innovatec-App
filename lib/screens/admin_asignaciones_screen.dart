@@ -9,7 +9,7 @@ class AdminAsignacionesScreen extends StatefulWidget {
 
 class _AdminAsignacionesScreenState extends State<AdminAsignacionesScreen> {
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.88:8000/api/v1";
+  final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
   // Datos
   List<dynamic> _evaluadores = [];

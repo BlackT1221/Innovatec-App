@@ -16,7 +16,7 @@ class _LoginOtpScreenState extends State<LoginOtpScreen> {
   final TextEditingController _otpController = TextEditingController();
   bool _isLoading = false;
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.88:8000/api/v1";
+  final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
   Future<void> _verificarCodigo() async {
     final code = _otpController.text.trim();

@@ -15,7 +15,7 @@ class AdminPlantillasCsvScreenState extends State<AdminPlantillasCsvScreen> {
   bool _isUploading = false;
   Map<String, dynamic>? _resultado;
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.88:8000/api/v1";
+  final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
   Future<void> _seleccionarArchivo() async {
     final files = await FilePicker.pickFiles(

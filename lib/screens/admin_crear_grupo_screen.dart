@@ -10,7 +10,7 @@ class AdminCrearGrupoScreen extends StatefulWidget {
 class _AdminCrearGrupoScreenState extends State<AdminCrearGrupoScreen> {
   final _formKey = GlobalKey<FormState>();
   final Dio _dio = Dio();
-  final String baseUrl = "http://192.168.137.88:8000/api/v1";
+  final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
   final TextEditingController _nombreProyectoCtrl = TextEditingController();
   final TextEditingController _trimestreCtrl = TextEditingController();

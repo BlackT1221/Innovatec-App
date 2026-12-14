@@ -11,7 +11,7 @@ class _AdminRankingScreenState extends State<AdminRankingScreen> {
   final Dio _dio = Dio();
   final String baseUrl = "https://innovatec-api.onrender.com/api/v1";
 
-  List<dynamic> _rankingPorArea = [];
+  List<dynamic> _rankingPorAreas = [];
   bool _isLoading = true;
 
   @override
@@ -21,155 +21,240 @@ class _AdminRankingScreenState extends State<AdminRankingScreen> {
   }
 
   Future<void> _cargarRanking() async {
+    setState(() => _isLoading = true);
     try {
-      final res = await _dio.get("$baseUrl/evaluaciones/ranking");
+      final response = await _dio.get("$baseUrl/evaluaciones/ranking");
       setState(() {
-        _rankingPorArea = res.data;
+        _rankingPorAreas = response.data ?? [];
         _isLoading = false;
       });
     } catch (e) {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Error al cargar el ranking"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Error al obtener el ranking de proyectos"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
   }
 
-  Widget _getMedalla(int index) {
-    if (index == 0) return Text("🥇", style: TextStyle(fontSize: 24));
-    if (index == 1) return Text("🥈", style: TextStyle(fontSize: 24));
-    if (index == 2) return Text("🥉", style: TextStyle(fontSize: 24));
-    return CircleAvatar(
-      radius: 12,
-      backgroundColor: Colors.grey.shade300,
-      child: Text("${index + 1}", style: TextStyle(fontSize: 12, color: Colors.black87, fontWeight: FontWeight.bold)),
+  // WIDGET HELPER: Avatar / Logo del Proyecto
+  Widget _buildProjectLogo(String? logoUrl, String nombreProyecto) {
+    const double size = 44.0;
+    if (logoUrl != null && logoUrl.trim().isNotEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Image.network(
+          logoUrl,
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (context, error, stackTrace) => _buildFallbackLogo(nombreProyecto, size),
+        ),
+      );
+    }
+    return _buildFallbackLogo(nombreProyecto, size);
+  }
+
+  Widget _buildFallbackLogo(String nombre, double size) {
+    final inicial = nombre.isNotEmpty ? nombre[0].toUpperCase() : "P";
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: AppColors.senaGreen.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Center(
+        child: Text(
+          inicial,
+          style: TextStyle(
+            color: AppColors.senaGreenDark,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
+        ),
+      ),
     );
   }
 
-  void _mostrarTodosLosProyectos(String areaNombre, List<dynamic> proyectos) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (context) {
-        return DraggableScrollableSheet(
-          initialChildSize: 0.6,
-          minChildSize: 0.4,
-          maxChildSize: 0.9,
-          expand: false,
-          builder: (context, scrollController) {
-            return Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    "Ranking: $areaNombre",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.senaGreenDark),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-                Divider(),
-                Expanded(
-                  child: ListView.builder(
-                    controller: scrollController,
-                    itemCount: proyectos.length,
-                    itemBuilder: (context, index) {
-                      final p = proyectos[index];
-                      return ListTile(
-                        leading: _getMedalla(index),
-                        title: Text(p['nombre_proyecto'], style: TextStyle(fontWeight: FontWeight.bold)),
-                        subtitle: Text("Trimestre ${p['trimestre']}"),
-                        trailing: Text(
-                          "${p['puntaje_final']}",
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.senaGreen),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            );
-          },
-        );
-      },
+  // Medallas o insignias para los 3 primeros lugares
+  Widget _buildPosicionBadge(int posicion) {
+    if (posicion == 1) {
+      return Container(
+        padding: EdgeInsets.all(6),
+        decoration: BoxDecoration(color: Colors.amber.shade100, shape: BoxShape.circle),
+        child: Icon(Icons.emoji_events, color: Colors.amber.shade800, size: 20),
+      );
+    } else if (posicion == 2) {
+      return Container(
+        padding: EdgeInsets.all(6),
+        decoration: BoxDecoration(color: Colors.grey.shade200, shape: BoxShape.circle),
+        child: Icon(Icons.emoji_events, color: Colors.grey.shade700, size: 20),
+      );
+    } else if (posicion == 3) {
+      return Container(
+        padding: EdgeInsets.all(6),
+        decoration: BoxDecoration(color: Colors.orange.shade100, shape: BoxShape.circle),
+        child: Icon(Icons.emoji_events, color: Colors.brown.shade400, size: 20),
+      );
+    }
+    return Container(
+      width: 32,
+      alignment: Alignment.center,
+      child: Text(
+        "#$posicion",
+        style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey.shade100,
       appBar: AppBar(
-        title: Text("Tabla de Posiciones"),
-        actions: [
-          IconButton(icon: Icon(Icons.refresh), onPressed: _cargarRanking)
-        ],
+        title: Text("Ranking por Áreas", style: TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: AppColors.senaGreenDark,
+        foregroundColor: Colors.white,
+        elevation: 0,
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator(color: AppColors.senaGreen))
-          : _rankingPorArea.isEmpty
-              ? Center(child: Text("Aún no hay proyectos evaluados.", style: TextStyle(color: Colors.grey, fontSize: 16)))
-              : ListView.builder(
-                  padding: EdgeInsets.all(16),
-                  itemCount: _rankingPorArea.length,
-                  itemBuilder: (context, index) {
-                    final areaData = _rankingPorArea[index];
-                    final String areaNombre = areaData['area'];
-                    final List<dynamic> proyectos = areaData['proyectos'];
-                    
-                    // Tomamos solo los 3 primeros para la vista principal
-                    final top3 = proyectos.take(3).toList();
+          : _rankingPorAreas.isEmpty
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.leaderboard_outlined, size: 64, color: Colors.grey.shade400),
+                      SizedBox(height: 12),
+                      Text("Aún no hay resultados de evaluación disponibles", style: TextStyle(color: AppColors.textSecondary)),
+                    ],
+                  ),
+                )
+              : RefreshIndicator(
+                  color: AppColors.senaGreen,
+                  onRefresh: _cargarRanking,
+                  child: ListView.builder(
+                    padding: EdgeInsets.fromLTRB(16, 16, 16, 30),
+                    itemCount: _rankingPorAreas.length,
+                    itemBuilder: (context, indexArea) {
+                      final areaData = _rankingPorAreas[indexArea];
+                      final String areaNombre = areaData['area'] ?? 'General';
+                      final List proyectos = areaData['proyectos'] ?? [];
 
-                    return Card(
-                      elevation: 3,
-                      margin: EdgeInsets.only(bottom: 20),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                            decoration: BoxDecoration(
-                              color: AppColors.senaGreen,
-                              borderRadius: BorderRadius.vertical(top: Radius.circular(15)),
-                            ),
-                            child: Text(
-                              areaNombre,
-                              style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          // ENCABEZADO DE ÁREA DE CONOCIMIENTO
+                          Padding(
+                            padding: const EdgeInsets.only(left: 4, top: 12, bottom: 8),
+                            child: Row(
+                              children: [
+                                Icon(Icons.category_outlined, color: AppColors.senaGreenDark, size: 18),
+                                SizedBox(width: 8),
+                                Text(
+                                  areaNombre,
+                                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: AppColors.senaGreenDark),
+                                ),
+                              ],
                             ),
                           ),
-                          ...top3.asMap().entries.map((entry) {
-                            int pos = entry.key;
+
+                          // LISTA DE PROYECTOS POSICIONADOS
+                          ...proyectos.asMap().entries.map((entry) {
+                            int pos = entry.key + 1;
                             var p = entry.value;
-                            return ListTile(
-                              leading: _getMedalla(pos),
-                              title: Text(p['nombre_proyecto'], style: TextStyle(fontWeight: FontWeight.bold)),
-                              trailing: Text(
-                                "${p['puntaje_final']}",
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.senaGreenDark),
+                            final num promedio = p['puntaje_final'] ?? 0.0;
+                            final int numJurados = p['total_evaluaciones'] ?? 1;
+
+                            return Card(
+                              elevation: pos <= 3 ? 3 : 1,
+                              shadowColor: Colors.black12,
+                              margin: EdgeInsets.only(bottom: 10),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                                side: BorderSide(
+                                  color: pos == 1 ? Colors.amber.shade300 : Colors.grey.shade200,
+                                  width: pos == 1 ? 1.5 : 1,
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                child: Row(
+                                  children: [
+                                    // Insignia de posición (#1, #2, #3...)
+                                    _buildPosicionBadge(pos),
+                                    SizedBox(width: 10),
+
+                                    // Logo del proyecto
+                                    _buildProjectLogo(p['logo_url'], p['nombre_proyecto'] ?? ""),
+                                    SizedBox(width: 12),
+
+                                    // Título y detalles
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            p['nombre_proyecto'] ?? "Sin Nombre",
+                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.textPrimary),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                          SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Text(
+                                                "Trimestre ${p['trimestre'] ?? 'N/A'}",
+                                                style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
+                                              ),
+                                              SizedBox(width: 8),
+                                              // Indicador de número de jurados
+                                              Container(
+                                                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.blue.shade50,
+                                                  borderRadius: BorderRadius.circular(6),
+                                                  border: Border.all(color: Colors.blue.shade200),
+                                                ),
+                                                child: Text(
+                                                  "$numJurados ${numJurados == 1 ? 'jurado' : 'jurados'}",
+                                                  style: TextStyle(fontSize: 10, color: Colors.blue.shade800, fontWeight: FontWeight.bold),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+
+                                    // Nota Promedio Final
+                                    Column(
+                                      crossAxisAlignment: CrossAxisAlignment.end,
+                                      children: [
+                                        Text("Promedio", style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                                        Text(
+                                          "$promedio",
+                                          style: TextStyle(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.bold,
+                                            color: AppColors.senaGreenDark,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                           }).toList(),
-                          if (proyectos.length > 3) ...[
-                            Divider(height: 1),
-                            InkWell(
-                              onTap: () => _mostrarTodosLosProyectos(areaNombre, proyectos),
-                              borderRadius: BorderRadius.vertical(bottom: Radius.circular(15)),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12.0),
-                                child: Text(
-                                  "Ver los ${proyectos.length} proyectos",
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(color: Colors.blue.shade700, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                            )
-                          ] else
-                            SizedBox(height: 8),
+                          SizedBox(height: 12),
                         ],
-                      ),
-                    );
-                  },
-                ),
+                      );
+                    }),
+            ),
     );
   }
 }

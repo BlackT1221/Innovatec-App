@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'core/session_manager.dart';
 import 'core/constants.dart';
-import 'screens/login_email_screen.dart';
+import 'screens/login_pin_screen.dart';
 import 'screens/dashboard_screen.dart';
 
 void main() async {
@@ -43,7 +43,7 @@ class MyApp extends StatelessWidget {
       ),
       initialRoute: initialRoute,
       routes: {
-        '/login': (context) => LoginEmailScreen(),
+        '/login': (context) => LoginPinScreen(),
         '/dashboard': (context) => DashboardScreen(),
       },
     );

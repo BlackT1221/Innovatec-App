@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:innovatec_app/screens/admin_listar_grupos_screen.dart';
 import '../core/constants.dart';
-import 'admin_crear_grupo_screen.dart';
 import 'admin_asignaciones_screen.dart';
 import 'admin_plantillas_csv_screen.dart';
 import 'admin_crear_area_screen.dart';
@@ -30,11 +30,11 @@ class AdminDashboardScreen extends StatelessWidget {
         ),
         _buildMenuCard(
           context,
-          title: "Nuevo Proyecto",
-          subtitle: "Crear grupo y aprendices",
+          title: "Proyectos",
+          subtitle: "Crear y listar grupos y aprendices",
           icon: Icons.group_add,
           color: Colors.blue.shade700,
-          screen: AdminCrearGrupoScreen(),
+          screen: AdminGruposScreen(),
         ),
         _buildMenuCard(
           context,
